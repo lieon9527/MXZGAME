@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>冒险者公会：据点经营与远征</title>
+<style>
+:root{--bg:#0b1020;--panel:rgba(20,24,42,.96);--text:#eef2ff;--muted:#a8b0d5;--accent:#7c9cff;--good:#57d38c;--warn:#ffcb6b;--bad:#ff6b8b;--line:rgba(255,255,255,.08);--shadow:0 14px 35px rgba(0,0,0,.28);--radius:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:radial-gradient(circle at top left, rgba(124,156,255,.16), transparent 28%),radial-gradient(circle at bottom right, rgba(157,108,255,.14), transparent 26%),linear-gradient(180deg,#090d1a 0%,#10162b 100%)}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 28px}
+.topbar{display:grid;grid-template-columns:1.25fr .95fr;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.hero{padding:16px}
+.hero h1{margin:0 0 8px;font-size:24px}
+.hero p{margin:0;color:var(--muted);line-height:1.55;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:16px;padding:12px 14px;color:var(--text);background:var(--accent);font-weight:700;font-size:14px;box-shadow:0 8px 18px rgba(124,156,255,.22);cursor:pointer;touch-action:manipulation}
+button.secondary{background:#262d4f;box-shadow:none;border:1px solid var(--line)}
+button.good{background:linear-gradient(180deg,#67e39a,#2ca863)}
+button.warn{background:linear-gradient(180deg,#ffd66d,#d9a62f);color:#1a1a1a}
+button.bad{background:linear-gradient(180deg,#ff7b99,#d94c6f)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.stat .label{font-size:12px;color:var(--muted)}
+.stat .value{font-size:18px;margin-top:4px;font-weight:800}
+.grid{display:grid;grid-template-columns:1.06fr .94fr;gap:12px}
+.section{padding:14px}
+.section h2{margin:0 0 10px;font-size:18px}
+.sub{color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.list{display:grid;gap:10px}
+.item{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:18px;padding:12px}
+.item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-size:16px;font-weight:800}
+.tag{font-size:12px;color:#dde3ff;background:rgba(124,156,255,.17);padding:4px 8px;border-radius:999px;display:inline-block;margin-top:5px}
+.mini{font-size:12px;color:var(--muted);line-height:1.45}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{height:10px;background:#232948;border-radius:999px;overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:999px}
+.bar.hp>span{background:linear-gradient(90deg,#5edb95,#2fb56c)}
+.bar.sta>span{background:linear-gradient(90deg,#ffd66d,#d9a62f)}
+.bar.xp>span{background:linear-gradient(90deg,#c78bff,#7c9cff)}
+.bar.mana>span{background:linear-gradient(90deg,#71d8ff,#7c9cff)}
+.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.log{height:360px;overflow:auto;padding-right:4px;display:flex;flex-direction:column;gap:8px}
+.entry{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:13px;line-height:1.45}
+.entry.good{border-color:rgba(87,211,140,.28)}
+.entry.bad{border-color:rgba(255,107,139,.28)}
+.entry.warn{border-color:rgba(255,203,107,.28)}
+.small-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.encounter{padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.shop-grid,.quest-grid,.inv-grid,.settle-grid{display:grid;gap:10px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.skill{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.skill .title{font-weight:800}
+.skill .desc{font-size:12px;color:var(--muted);line-height:1.45;margin-top:4px}
+.skill .meta{font-size:12px;color:#dce2ff;margin-top:6px}
+.mapline{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.node{padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12px;color:var(--muted)}
+.node.on{background:rgba(124,156,255,.18);color:#eef2ff;border-color:rgba(124,156,255,.35)}
+.footer-note{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5}
+.prog{height:8px;background:#232948;border-radius:999px;overflow:hidden;margin-top:6px}
+.prog>span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c9cff,#9d6cff)}
+@media (max-width:980px){.topbar,.grid,.two-col{grid-template-columns:1fr}.log{height:240px}.small-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="card hero">
+      <h1>冒险者公会：据点经营与远征</h1>
+      <p>经营据点、招募冒险者、分配驻守、升级建筑、派队远征。资源会按天自动结算，公会会随着经营越变越强。</p>
+      <div class="row" style="margin-top:12px">
+        <button id="btnRaid" class="warn">立即远征</button>
+        <button id="btnSave" class="secondary">保存</button>
+        <button id="btnReset" class="bad">重开</button>
+      </div>
+    </div>
+    <div class="card stats" id="stats"></div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabHub" class="secondary">公会大厅</button>
+    <button id="tabHeroes" class="secondary">冒险者</button>
+    <button id="tabTasks" class="secondary">委托任务</button>
+    <button id="tabBase" class="secondary">据点经营</button>
+    <button id="tabMap" class="secondary">世界地图</button>
+    <button id="tabLog" class="secondary">事件记录</button>
+  </div>
+
+  <div class="grid">
+    <div class="card section" id="mainPanel"></div>
+    <div class="right-col">
+      <div class="card section">
+        <h2>当前局势</h2>
+        <div class="small-grid" id="quickInfo"></div>
+        <div class="encounter" id="encounterBox" style="margin-top:10px"></div>
+      </div>
+      <div class="card section">
+        <h2>说明</h2>
+        <div class="sub">据点经营会按“天”结算：建筑生产资源，驻守成员提升产量或防御，围墙和警戒会降低夜袭风险。</div>
+        <div class="footer-note">这是一个单文件网页版原型，适合上传到 GitHub Pages 直接打开游玩。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'guild_base_tycoon_v4';
+
+  const MAPS = [
+    {name:'新手林地', lv:1, boss:'史莱姆王', hp:42, atk:4, gold:[12,22], mats:[0,1], fame:[1,2], drop:'黏液结晶'},
+    {name:'哥布林丘陵', lv:2, boss:'哥布林萨满', hp:64, atk:6, gold:[20,34], mats:[1,2], fame:[2,4], drop:'粗糙短刃'},
+    {name:'古墓遗迹', lv:3, boss:'骷髅将军', hp:92, atk:8, gold:[30,50], mats:[2,4], fame:[4,6], drop:'骨纹护符'},
+    {name:'兽人要塞', lv:4, boss:'兽人督军', hp:128, atk:11, gold:[48,72], mats:[3,5], fame:[6,9], drop:'战锤零件'},
+    {name:'深渊裂口', lv:5, boss:'深渊守门者', hp:176, atk:14, gold:[70,108], mats:[5,8], fame:[9,13], drop:'深渊核心'}
+  ];
+
+  const SHOP = {
+    guild:{label:'公会扩建', baseG:70, stepG:58, baseM:6, stepM:4},
+    training:{label:'训练营', baseG:50, stepG:38, baseM:4, stepM:3},
+    forge:{label:'铁匠铺', baseG:55, stepG:42, baseM:5, stepM:4},
+    inn:{label:'旅馆', baseG:42, stepG:30, baseM:3, stepM:2},
+    barracks:{label:'兵营', baseG:60, stepG:45, baseM:4, stepM:3}
+  };
+
+  const BUILDINGS = {
+    farm:  {name:'农田', icon:'🌾', desc:'每天产出粮食；驻守农夫可提高产量。', g:40, m:2, baseGain:{food:2}, perLv:{food:2, prosperity:1}},
+    quarry:{name:'采石场', icon:'🪨', desc:'每天产出石料；用于建筑升级。', g:46, m:2, baseGain:{stone:2}, perLv:{stone:2, prosperity:1}},
+    lumber:{name:'伐木场', icon:'🪵', desc:'每天产出木材；用于扩建和工坊。', g:42, m:2, baseGain:{wood:2}, perLv:{wood:2, prosperity:1}},
+    kitchen:{name:'厨房', icon:'🍲', desc:'提高粮食利用和恢复效率。', g:48, m:3, baseGain:{morale:1}, perLv:{morale:1, heal:1}},
+    inn:{name:'旅馆', icon:'🏚️', desc:'提高休整恢复和名望收益。', g:54, m:3, baseGain:{morale:1}, perLv:{rest:1, morale:1}},
+    warehouse:{name:'仓库', icon:'📦', desc:'扩大储量，减少浪费。', g:58, m:4, baseGain:{capacity:20}, perLv:{capacity:20}},
+    wall:{name:'围墙', icon:'🧱', desc:'提高据点防御，降低夜袭风险。', g:70, m:5, baseGain:{defense:5}, perLv:{defense:8}},
+    workshop:{name:'工坊', icon:'⚒️', desc:'制作与强化装备的地方。', g:66, m:4, baseGain:{craft:1}, perLv:{craft:1, quality:1}},
+    shrine:{name:'祈愿台', icon:'✨', desc:'提升士气与事件收益。', g:52, m:3, baseGain:{morale:2}, perLv:{morale:2, luck:1}},
+    market:{name:'集市', icon:'🏪', desc:'提供买卖与订单收益。', g:60, m:4, baseGain:{trade:1}, perLv:{trade:1, income:3}}
+  };
+
+  const QUEST_POOL = [
+    {id:'raid1', title:'清理史莱姆', desc:'击败 1 次新手林地怪物。', target:'raid', need:1, reward:{gold:[24,36], mats:[0,1], fame:[2,3]}},
+    {id:'raid2', title:'哥布林扫荡', desc:'完成 2 次远征。', target:'raid', need:2, reward:{gold:[36,52], mats:[1,2], fame:[3,5]}},
+    {id:'train1', title:'成员特训', desc:'进行 3 次训练。', target:'train', need:3, reward:{gold:[30,44], mats:[1,2], fame:[2,4]}},
+    {id:'equip1', title:'武装公会', desc:'完成 2 次装备调整。', target:'equip', need:2, reward:{gold:[34,50], mats:[2,4], fame:[3,5]}},
+    {id:'map1', title:'推进地图', desc:'成功推进世界地图 1 次。', target:'mapup', need:1, reward:{gold:[48,66], mats:[2,4], fame:[5,8]}},
+    {id:'base1', title:'修建据点', desc:'完成 2 次建筑升级。', target:'build', need:2, reward:{gold:[38,54], mats:[2,4], fame:[3,6]}}
+  ];
+
+  const HERO_TEMPLATES = [
+    {name:'见习剑士', role:'战士', hp:34, atk:7, def:2, cost:34, skill:'旋风斩'},
+    {name:'森林弓手', role:'射手', hp:27, atk:8, def:1, cost:41, skill:'穿透箭'},
+    {name:'学徒法师', role:'法师', hp:23, atk:10, def:0, cost:48, skill:'奥术爆发'},
+    {name:'流浪盾卫', role:'坦克', hp:42, atk:5, def:5, cost:56, skill:'护卫姿态'},
+    {name:'游侠猎人', role:'游侠', hp:30, atk:9, def:2, cost:59, skill:'连环射击'}
+  ];
+
+  const EQUIP_POOL = [
+    {name:'破旧铁剑', slot:'weapon', atk:2, def:0, hp:0, price:20},
+    {name:'猎弓', slot:'weapon', atk:3, def:0, hp:0, price:28},
+    {name:'法杖', slot:'weapon', atk:4, def:0, hp:0, price:36},
+    {name:'皮甲', slot:'armor', atk:0, def:2, hp:4, price:24},
+    {name:'锁子甲', slot:'armor', atk:0, def:3, hp:8, price:38},
+    {name:'冒险护符', slot:'accessory', atk:1, def:1, hp:6, price:32}
+  ];
+
+  function makeHero(name, role, hp, atk, def, tier){
+    return { id:crypto.randomUUID(), name, role, maxHp:hp, hp, atk, def, maxSta:100, sta:100, lvl:1, xp:0, nextXp:30, sp:0, tier, injured:0, resting:0, alive:true, skill:getSkill(role), manaMax:40+tier*4, mana:40+tier*4, equip:{weapon:null, armor:null, accessory:null}, station:null };
+  }
+  function getSkill(role){ return {战士:'旋风斩',射手:'穿透箭',法师:'奥术爆发',坦克:'护卫姿态',游侠:'连环射击'}[role] || '基础斩击'; }
+
+  function defaultState(){
+    return {
+      day:1,
+      gold:180,
+      mats:14,
+      wood:10,
+      stone:10,
+      food:12,
+      fame:0,
+      morale:50,
+      defense:10,
+      prosperity:0,
+      guildLv:1,
+      trainingLv:1,
+      forgeLv:0,
+      innLv:0,
+      barracksLv:0,
+      mapLv:1,
+      activeTab:'hub',
+      heroes:[makeHero('艾琳','战士',36,7,2,2), makeHero('洛克','坦克',44,5,4,1)],
+      inventory:[],
+      quests:[],
+      questProgress:{raid:0, train:0, equip:0, mapup:0, build:0},
+      buildings:{
+        farm:{lv:1, workers:1}, quarry:{lv:1, workers:0}, lumber:{lv:1, workers:0}, kitchen:{lv:1, workers:0}, inn:{lv:1, workers:0},
+        warehouse:{lv:1, workers:0}, wall:{lv:1, workers:0}, workshop:{lv:1, workers:0}, shrine:{lv:1, workers:0}, market:{lv:1, workers:0}
+      },
+      buildQueue:[],
+      log:[],
+      event:null,
+      lastTick:Date.now(),
+      version:4
+    };
+  }
+
+  let state = load() || defaultState();
+  if(!state.inventory) state.inventory = [];
+  if(!state.quests || !state.quests.length) state.quests = newDailyQuests();
+  if(!state.questProgress) state.questProgress = {raid:0, train:0, equip:0, mapup:0, build:0};
+  if(!state.buildings) state.buildings = defaultState().buildings;
+  if(!state.buildQueue) state.buildQueue = [];
+  if(typeof state.morale !== 'number') state.morale = 50;
+  if(typeof state.defense !== 'number') state.defense = 10;
+  if(typeof state.wood !== 'number') state.wood = 10;
+  if(typeof state.stone !== 'number') state.stone = 10;
+  if(typeof state.prosperity !== 'number') state.prosperity = 0;
+
+  function load(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');}catch(e){ return null; } }
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); pushLog('游戏已保存。', 'good'); render(); }
+  function saveSilent(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function reset(){ localStorage.removeItem(STORAGE_KEY); location.reload(); }
+  function fmt(n){ return Math.floor(n).toLocaleString('zh-CN'); }
+  function pct(v,m){ return Math.max(0, Math.min(100, m<=0 ? 0 : v/m*100)); }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function rand(a,b){ return Math.floor(a + Math.random()*(b-a+1)); }
+  function currentMap(){ return MAPS[clamp(state.mapLv-1,0,MAPS.length-1)]; }
+  function pushLog(text, type=''){ state.log.unshift({text, type, t:Date.now()}); state.log = state.log.slice(0, 110); }
+  function rewardRange(r){ return rand(r[0], r[1]); }
+
+  function equipBonus(h){
+    const eq = h.equip || {}; let atk=0, def=0, hp=0;
+    for(const k of ['weapon','armor','accessory']){ const e=eq[k]; if(e){ atk += e.atk||0; def += e.def||0; hp += e.hp||0; } }
+    return {atk, def, hp};
+  }
+  function heroPower(h){
+    const b = equipBonus(h);
+    return Math.floor((h.atk + b.atk + h.def + b.def + (h.maxHp+b.hp)/10 + h.lvl*2 + h.sp*2) * (h.hp/Math.max(1,h.maxHp)) * (h.sta/100));
+  }
+
+  function derived(){
+    const b = state.buildings;
+    const maxParty = 2 + state.guildLv + Math.floor((b.warehouse?.lv||1)/2);
+    const recruitCost = 30 + state.guildLv*12;
+    const trainCost = 18 + state.trainingLv*10;
+    const expeditionSlots = 1 + Math.floor(state.guildLv/2) + Math.floor((b.barracks?.lv||1)/3);
+    const storage = 4 + (state.barracksLv*2) + (b.warehouse?.lv||1)*8;
+    const restBonus = (state.innLv + (b.inn?.lv||1)) + Math.floor((b.kitchen?.lv||1)/2);
+    const defense = state.defense + (b.wall?.lv||1)*8;
+    const morale = state.morale + (b.shrine?.lv||1)*2;
+    return { maxParty, recruitCost, trainCost, expeditionSlots, storage, restBonus, defense, morale };
+  }
+
+  function levelUpCheck(h){
+    while(h.xp >= h.nextXp){
+      h.xp -= h.nextXp; h.lvl++; h.sp += 1;
+      h.nextXp = Math.floor(h.nextXp * 1.34);
+      h.maxHp += 5 + state.trainingLv;
+      h.atk += 1 + (h.role==='法师' ? 1 : 0);
+      h.def += (h.role==='坦克' ? 1 : 0);
+      h.manaMax += 2 + (h.role==='法师' ? 2 : 1);
+      h.hp = h.maxHp; h.sta = clamp(h.sta + 12, 0, 100); h.mana = h.manaMax;
+      pushLog(`${h.name} 升到 Lv.${h.lvl}！获得 1 技能点。`, 'good');
+    }
+  }
+  function addExp(h, xp){ h.xp += xp; levelUpCheck(h); }
+  function getSkillName(h){ return h.skill || getSkill(h.role); }
+  function availableHeroes(){ return state.heroes.filter(h=>h.alive && h.resting<=0); }
+  function partyPreview(){ return availableHeroes().filter(h=>h.sta>=30 && h.hp > h.maxHp*0.35).slice(0, derived().expeditionSlots); }
+  function battleValue(party){ return party.reduce((sum,h)=>sum + heroPower(h), 0); }
+  function pickHero(){ const hs = state.heroes.filter(h=>h.alive); return hs.length ? hs[Math.floor(Math.random()*hs.length)] : null; }
+  function newDailyQuests(){ return [...QUEST_POOL].sort(()=>Math.random()-0.5).slice(0, 4).map(q=>({...q,done:false,claim:false})); }
+
+  function randomHero(){
+    const t = HERO_TEMPLATES[rand(0,HERO_TEMPLATES.length-1)];
+    const suffix = ['阿尔','米娅','希尔','诺恩','凯','蕾娜','伊诺','布兰'][rand(0,7)];
+    const h = makeHero(suffix + rand(10,99), t.role, t.hp, t.atk, t.def, Math.ceil(t.cost/18));
+    h.skill = t.skill;
+    return h;
+  }
+
+  function completeQuest(q){
+    const g = rewardRange(q.reward.gold), m = rewardRange(q.reward.mats), f = rewardRange(q.reward.fame);
+    state.gold += g; state.mats += m; state.fame += f; q.claim = true;
+    pushLog(`完成委托《${q.title}》，获得 ${g} 金币、${m} 材料、${f} 名望。`, 'good');
+  }
+
+  function questProgressUpdate(kind, amount=1){
+    state.questProgress[kind] = (state.questProgress[kind] || 0) + amount;
+    state.quests.forEach(q => { if(q.target === kind && !q.done && state.questProgress[kind] >= q.need) q.done = true; });
+  }
+
+  function syncQuestState(){
+    state.quests.forEach(q => {
+      if(q.target==='raid' && state.questProgress.raid >= q.need) q.done = true;
+      if(q.target==='train' && state.questProgress.train >= q.need) q.done = true;
+      if(q.target==='equip' && state.questProgress.equip >= q.need) q.done = true;
+      if(q.target==='mapup' && state.questProgress.mapup >= q.need) q.done = true;
+      if(q.target==='build' && state.questProgress.build >= q.need) q.done = true;
+    });
+  }
+
+  function currentBuildingStats(key){
+    const data = BUILDINGS[key];
+    const lv = state.buildings[key].lv;
+    const workers = state.buildings[key].workers;
+    const base = data.baseGain;
+    const per = data.perLv;
+    const out = {};
+    for(const k of Object.keys({...base, ...per})){
+      out[k] = (base[k] || 0) + (lv - 1) * (per[k] || 0) + workers * 1;
+    }
+    return out;
+  }
+
+  function buildingUpgradeCost(key){
+    const data = BUILDINGS[key];
+    const lv = state.buildings[key].lv;
+    return { g: data.g + (lv-1)*Math.floor(data.g*0.55), m: data.m + (lv-1)*Math.floor(data.m*0.5) };
+  }
+
+  function buildUpgrade(key){
+    const cost = buildingUpgradeCost(key);
+    if(state.gold < cost.g || state.mats < cost.m) return pushLog('资源不足，无法升级建筑。', 'bad');
+    state.gold -= cost.g; state.mats -= cost.m; state.buildings[key].lv++;
+    state.prosperity += 1; state.questProgress.build += 1;
+    if(key === 'wall') state.defense += 3;
+    if(key === 'inn') state.morale += 1;
+    pushLog(`${BUILDINGS[key].name} 升到 Lv.${state.buildings[key].lv}。`, 'good');
+    syncQuestState(); render();
+  }
+
+  function recruit(){
+    const cost = derived().recruitCost + rand(0,18);
+    if(state.gold < cost) return pushLog('金币不足，无法招募。', 'bad');
+    const cap = derived().storage + derived().maxParty;
+    if(state.heroes.length >= cap) return pushLog('据点已满，先升级仓库或兵营。', 'warn');
+    state.gold -= cost; const h = randomHero();
+    h.maxHp += state.trainingLv * 2; h.atk += Math.floor(state.guildLv/2); h.def += Math.floor(state.innLv/2);
+    state.heroes.push(h); pushLog(`招募到 ${h.name}（${h.role}），花费 ${cost} 金币。`, 'good'); render();
+  }
+
+  function trainHero(id){
+    const h = state.heroes.find(x=>x.id===id); if(!h) return;
+    const cost = derived().trainCost; if(state.gold < cost) return pushLog('金币不足，无法训练。', 'bad');
+    if(h.sta < 20) return pushLog(`${h.name} 太疲劳了，先休息。`, 'warn');
+    state.gold -= cost; h.sta = clamp(h.sta - 16, 0, 100); h.mana = clamp(h.mana - 4, 0, h.manaMax);
+    addExp(h, 12 + state.trainingLv*4); state.questProgress.train += 1;
+    pushLog(`${h.name} 完成训练。`, 'good'); syncQuestState(); render();
+  }
+
+  function restHero(id){
+    const h = state.heroes.find(x=>x.id===id); if(!h) return;
+    const deriv = derived();
+    h.hp = clamp(h.hp + 10 + deriv.restBonus*2, 0, h.maxHp);
+    h.sta = clamp(h.sta + 24 + deriv.restBonus*3, 0, 100);
+    h.mana = clamp(h.mana + 14 + deriv.restBonus*2, 0, h.manaMax);
+    h.injured = Math.max(0, h.injured - 1); h.resting = 0;
+    pushLog(`${h.name} 休息恢复了状态。`, 'good'); render();
+  }
+
+  function equipHero(id, item){
+    const h = state.heroes.find(x=>x.id===id); if(!h) return;
+    const slot = item.slot; const old = h.equip[slot]; h.equip[slot] = item;
+    if(old) state.inventory.push(old);
+    state.questProgress.equip += 1;
+    pushLog(`${h.name} 装备了 ${item.name}。`, 'good');
+    syncQuestState(); render();
+  }
+
+  function unequipHero(id, slot){
+    const h = state.heroes.find(x=>x.id===id); if(!h || !h.equip[slot]) return;
+    const old = h.equip[slot]; h.equip[slot] = null; state.inventory.push(old);
+    pushLog(`${h.name} 卸下了 ${old.name}。`, 'warn'); render();
+  }
+
+  function spendSP(id, kind){
+    const h = state.heroes.find(x=>x.id===id); if(!h || h.sp<=0) return;
+    if(kind==='atk') h.atk += 1;
+    if(kind==='def') h.def += 1;
+    if(kind==='hp'){ h.maxHp += 6; h.hp = h.maxHp; }
+    if(kind==='mana'){ h.manaMax += 6; h.mana = h.manaMax; }
+    h.sp -= 1; pushLog(`${h.name} 完成了一次强化。`, 'good'); render();
+  }
+
+  function autoEquipOrStore(item){
+    const hero = state.heroes.slice().sort((a,b)=>(a.hp/a.maxHp + a.sta/100) - (b.hp/b.maxHp + b.sta/100))[0];
+    if(!hero){ state.inventory.push(item); return; }
+    const slot = item.slot; const cur = hero.equip[slot];
+    const curScore = cur ? ((cur.atk||0)+(cur.def||0)+(cur.hp||0)) : 0;
+    const newScore = (item.atk||0)+(item.def||0)+(item.hp||0);
+    if(!cur || newScore >= curScore){ hero.equip[slot] = item; pushLog(`${hero.name} 直接装备了 ${item.name}。`, 'good'); }
+    else { state.inventory.push(item); pushLog(`${item.name} 暂时存入仓库。`, 'warn'); }
+  }
+
+  function dropItemByMap(lv){
+    const base = EQUIP_POOL[Math.floor(Math.random()*EQUIP_POOL.length)];
+    if(!base) return null;
+    const boost = Math.max(0, lv-1);
+    return {...base, atk:(base.atk||0)+boost, def:(base.def||0)+Math.floor(boost/2), hp:(base.hp||0)+boost*2, price:base.price + boost*6 };
+  }
+
+  function useSkill(h){
+    const ratio = 0.18 + h.sp*0.02;
+    if(h.role === '法师') return { dmgMul:1.45+ratio, heal:0, manaCost:14 };
+    if(h.role === '坦克') return { dmgMul:1.10+ratio, heal:0, manaCost:10 };
+    if(h.role === '射手') return { dmgMul:1.35+ratio, heal:0, manaCost:12 };
+    if(h.role === '游侠') return { dmgMul:1.25+ratio, heal:6+h.sp, manaCost:10 };
+    return { dmgMul:1.20+ratio, heal:0, manaCost:11 };
+  }
+
+  function expedition(){
+    const m = currentMap(); const party = partyPreview();
+    if(party.length === 0) return pushLog('没有可出征的队伍。', 'warn');
+    if(state.food < party.length) return pushLog('粮食不足，无法远征。', 'bad');
+    state.food -= party.length;
+    party.forEach(h=>{ h.sta = clamp(h.sta - 18, 0, 100); h.resting = 2; });
+
+    let enemyHp = m.hp + rand(0,10);
+    let enemyAtk = m.atk + Math.floor(state.mapLv/2);
+    let rounds = 0, victory = false;
+
+    while(rounds < 10 && enemyHp > 0 && party.some(h=>h.hp > 0)){
+      rounds++;
+      const living = party.filter(h=>h.hp > 0);
+      let partyDmg = 0;
+      living.forEach(h=>{
+        const b = equipBonus(h); const skill = useSkill(h); const manaUse = Math.min(h.mana, skill.manaCost);
+        const skillBonus = manaUse >= skill.manaCost ? skill.dmgMul : 1;
+        const base = h.atk + b.atk + h.lvl + Math.floor(h.sp/2) + rand(-1,3);
+        const dmg = Math.max(1, Math.floor(base * skillBonus + (h.def + b.def) * 0.15));
+        h.mana = clamp(h.mana - manaUse, 0, h.manaMax);
+        partyDmg += dmg; if(skill.heal) h.hp = clamp(h.hp + skill.heal, 0, h.maxHp);
+      });
+      enemyHp -= partyDmg;
+      if(enemyHp <= 0){ victory = true; break; }
+      const defend = living.reduce((sum,h)=>sum + h.def + equipBonus(h).def + (h.role==='坦克'?2:0), 0) / Math.max(1,living.length);
+      const hit = Math.max(1, Math.floor(enemyAtk + rand(0,4) - defend - Math.floor(derived().defense/10)));
+      const target = living.sort((a,b)=>a.hp - b.hp)[0];
+      if(target){ target.hp = clamp(target.hp - hit, 1, target.maxHp); if(target.hp <= target.maxHp*0.25) target.injured = Math.max(target.injured, 3); }
+    }
+
+    const goldGain = victory ? rand(m.gold[0],m.gold[1]) + state.guildLv*4 + state.forgeLv*3 : rand(6,14);
+    const matsGain = victory ? rand(m.mats[0],m.mats[1]) + Math.floor(state.guildLv/2) : 0;
+    const fameGain = victory ? rand(m.fame[0],m.fame[1]) : 0;
+    state.gold += goldGain; state.mats += matsGain; state.fame += fameGain;
+
+    party.forEach((h,i)=>{
+      const lost = Math.floor(h.maxHp * (victory ? rand(10,20) : rand(20,38)) / 100 * (0.85 + i*0.07));
+      h.hp = clamp(h.hp - lost, 1, h.maxHp);
+      if(lost > h.maxHp*0.35){ h.injured = 3; h.resting = Math.max(h.resting, 3); }
+      addExp(h, victory ? 10 + state.mapLv*3 : 4 + state.mapLv);
+    });
+
+    if(victory){
+      questProgressUpdate('raid',1);
+      if(Math.random() < 0.72){ const drop = dropItemByMap(m.lv); if(drop) autoEquipOrStore(drop); }
+      if(state.mapLv < MAPS.length && Math.random() < 0.55){ state.mapLv++; questProgressUpdate('mapup',1); }
+      pushLog(`远征胜利！获得 ${goldGain} 金币、${matsGain} 材料、${fameGain} 名望。`, 'good');
+    }else{
+      pushLog(`远征失败，但仍带回 ${goldGain} 金币。`, 'bad');
+    }
+    if(state.fame >= 20 * state.guildLv){ state.guildLv++; pushLog(`名望突破，公会自动升到 Lv.${state.guildLv}。`, 'good'); }
+    state.event = {title:victory?'远征结果':'撤退结果', text:`当前地图：${m.name}。${victory ? '队伍成功带回战利品。' : '队伍受挫撤离，但仍保住部分收益。'}`, type:victory?'good':'bad'};
+    syncQuestState(); render();
+  }
+
+  function dailySettlement(){
+    state.day++;
+    const d = derived();
+    const workersByKey = Object.fromEntries(Object.keys(BUILDINGS).map(k=>[k,0]));
+    state.heroes.forEach(h=>{ if(h.station) workersByKey[h.station] = (workersByKey[h.station] || 0) + 1; });
+
+    let food = 0, wood = 0, stone = 0, mats = 0, gold = 0;
+    for(const key of Object.keys(BUILDINGS)){
+      const b = state.buildings[key];
+      const workers = workersByKey[key] || 0;
+      const lv = b.lv;
+      if(key==='farm') food += 2 + (lv-1)*2 + workers * 2;
+      if(key==='lumber') wood += 2 + (lv-1)*2 + workers * 2;
+      if(key==='quarry') stone += 2 + (lv-1)*2 + workers * 2;
+      if(key==='market') gold += 4 + (lv-1)*3 + workers * 4;
+      if(key==='workshop') mats += 1 + Math.floor((lv-1)*1.5) + workers;
+      if(key==='shrine') state.morale = clamp(state.morale + 1 + Math.floor(workers/2), 0, 100);
+      if(key==='inn') state.morale = clamp(state.morale + 1 + Math.floor(workers/2), 0, 100);
+      if(key==='wall') state.defense = 10 + (lv-1)*8;
+    }
+    state.food += food; state.wood += wood; state.stone += stone; state.mats += mats; state.gold += gold;
+    state.prosperity += Math.max(1, Math.floor((food+wood+stone+gold)/20));
+
+    state.heroes.forEach(h=>{
+      if(h.resting>0) h.resting--;
+      if(h.injured>0) h.injured--;
+      h.sta = clamp(h.sta + 1 + d.restBonus, 0, 100);
+      h.mana = clamp(h.mana + 2 + Math.floor(d.restBonus/2), 0, h.manaMax);
+      h.hp = clamp(h.hp + Math.floor(1 + d.restBonus/2), 0, h.maxHp);
+      if(h.station === 'kitchen') { h.hp = clamp(h.hp + 1, 0, h.maxHp); }
+      if(h.station === 'shrine') { h.sta = clamp(h.sta + 2, 0, 100); }
+    });
+
+    const upkeep = Math.max(1, Math.floor(state.heroes.length / 3));
+    state.food = Math.max(0, state.food - upkeep);
+
+    if(Math.random() < 0.18){ state.food += rand(1,4); pushLog('商队送来一些粮食。', 'good'); }
+    if(Math.random() < 0.15){ state.wood += rand(1,3); pushLog('外出伐木队带回额外木材。', 'good'); }
+    if(Math.random() < 0.12){ state.stone += rand(1,2); pushLog('采石队发现了更好的石脉。', 'good'); }
+    if(Math.random() < 0.24){ const e = questEvent(); e.fn(); pushLog(e.text, e.t); }
+    if(Math.random() < 0.12){ const h = pickHero(); if(h && h.resting<=0){ addExp(h, 6 + state.trainingLv); pushLog(`${h.name} 在巡逻中获得了少量经验。`, 'good'); } }
+    if(Math.random() < 0.08){ state.quests = newDailyQuests(); pushLog('公会更新了一批新委托。', 'warn'); }
+
+    const overflow = Math.max(0, (state.food + state.wood + state.stone) - d.storage);
+    if(overflow > 0){
+      const loss = Math.min(overflow, 6);
+      if(state.food >= loss) state.food -= loss;
+      else if(state.wood >= loss) state.wood -= loss;
+      else state.stone = Math.max(0, state.stone - loss);
+      pushLog('仓库不足，部分资源损耗了。', 'warn');
+    }
+
+    const threat = Math.max(0, 20 - Math.floor(d.defense/4) - Math.floor(state.morale/10));
+    if(Math.random() * 100 < threat){
+      const loss = rand(8,18);
+      state.gold = Math.max(0, state.gold - loss);
+      state.morale = Math.max(0, state.morale - 3);
+      pushLog(`夜袭发生，损失 ${loss} 金币。`, 'bad');
+    }
+
+    if(state.buildQueue.length){
+      state.buildQueue.forEach(x=>x.days--);
+      const done = state.buildQueue.filter(x=>x.days<=0);
+      state.buildQueue = state.buildQueue.filter(x=>x.days>0);
+      done.forEach(x=>{ state.buildings[x.key].lv++; state.questProgress.build += 1; pushLog(`${BUILDINGS[x.key].name} 施工完成，等级提升。`, 'good'); });
+    }
+
+    syncQuestState();
+  }
+
+  function questEvent(){
+    const pool = [
+      {t:'good', text:'村民献上供奉，获得 18 金币。', fn:()=>state.gold += 18},
+      {t:'good', text:'巡逻队带回 4 材料。', fn:()=>state.mats += 4},
+      {t:'good', text:'冒险者切磋，随机一人获得经验。', fn:()=>{ const h = pickHero(); if(h) addExp(h, 16); }},
+      {t:'warn', text:'旅途中迷路，消耗 1 粮食。', fn:()=>state.food = Math.max(0, state.food - 1)},
+      {t:'bad', text:'怪物夜袭，损失 12 金币。', fn:()=>state.gold = Math.max(0, state.gold - 12)},
+      {t:'warn', text:'训练器械损坏，消耗 2 材料。', fn:()=>state.mats = Math.max(0, state.mats - 2)}
+    ];
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  function claimQuest(id){
+    const q = state.quests.find(x=>x.id===id); if(!q || !q.done || q.claim) return;
+    completeQuest(q); render();
+  }
+
+  function renderStats(){
+    const d = derived();
+    document.getElementById('stats').innerHTML = [
+      ['第 '+state.day+' 天','日数'], [fmt(state.gold),'金币'], [fmt(state.mats),'材料'], [fmt(state.food),'粮食'], [fmt(state.wood),'木材'], [fmt(state.stone),'石料'], [fmt(state.fame),'名望'], [state.morale+'%','士气'], [state.defense,'防御'], [state.prosperity,'繁荣']
+    ].map(([v,l])=>`<div class="stat"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('');
+    void d;
+  }
+
+  function renderQuick(){
+    const d = derived(); const m = currentMap();
+    const buildingSummary = Object.entries(state.buildings).slice(0,3).map(([k,b])=>`${BUILDINGS[k].name} Lv.${b.lv}`).join('｜');
+    document.getElementById('quickInfo').innerHTML = [
+      `<div class="chip">出征上限：${d.expeditionSlots} 人</div>`,
+      `<div class="chip">驻地容量：${d.storage + d.maxParty}</div>`,
+      `<div class="chip">当前防御：${d.defense}</div>`,
+      `<div class="chip">当前士气：${d.morale}</div>`,
+      `<div class="chip">地图：${m.name}</div>`,
+      `<div class="chip">建筑：${buildingSummary}</div>`
+    ].join('');
+    const ev = state.event || {title:'地图情报', text:`${m.name} 的头目是 ${m.boss}。`, type:'warn'};
+    document.getElementById('encounterBox').innerHTML = `<div style="font-weight:800;font-size:16px;margin-bottom:6px">${ev.title}</div><div class="mini">${ev.text}</div><div class="mini" style="margin-top:8px">地图等级 ${m.lv} · 推荐战力 ${m.lv*24} · 基础金币 ${m.gold[0]}-${m.gold[1]}</div><div class="mapline" id="mapLine"></div>`;
+    document.getElementById('mapLine').innerHTML = MAPS.map((x,i)=>`<span class="node ${i+1===state.mapLv?'on':''}">${x.name}</span>`).join('');
+  }
+
+  function heroCard(h){
+    const b = equipBonus(h);
+    return `
+      <div class="item">
+        <div class="item-head">
+          <div><div class="name">${h.name}</div><div class="tag">${h.role} · Lv.${h.lvl} · ${getSkillName(h)}${h.sp>0 ? ` · 技能点 ${h.sp}` : ''}</div></div>
+          <div class="mini" style="text-align:right">${h.injured>0 ? '受伤中' : (h.resting>0 ? '休整中' : '可行动')}</div>
+        </div>
+        <div class="bars">
+          <div class="mini">HP ${h.hp}/${h.maxHp}${b.hp?` +${b.hp}`:''}</div><div class="bar hp"><span style="width:${pct(h.hp,h.maxHp)}%"></span></div>
+          <div class="mini">体力 ${h.sta}/100</div><div class="bar sta"><span style="width:${pct(h.sta,100)}%"></span></div>
+          <div class="mini">法力 ${h.mana}/${h.manaMax}</div><div class="bar mana"><span style="width:${pct(h.mana,h.manaMax)}%"></span></div>
+          <div class="mini">经验 ${h.xp}/${h.nextXp}</div><div class="bar xp"><span style="width:${pct(h.xp,h.nextXp)}%"></span></div>
+        </div>
+        <div class="mini" style="margin-top:10px">攻击 ${h.atk}${b.atk?` +${b.atk}`:''} · 防御 ${h.def}${b.def?` +${b.def}`:''} · 战力 ${heroPower(h)}</div>
+        <div class="mini" style="margin-top:6px">武器：${h.equip.weapon ? h.equip.weapon.name : '无'}｜护甲：${h.equip.armor ? h.equip.armor.name : '无'}｜饰品：${h.equip.accessory ? h.equip.accessory.name : '无'}</div>
+        <div class="mini" style="margin-top:6px">派驻：${h.station ? BUILDINGS[h.station].name : '未派驻'}</div>
+        <div class="item-actions">
+          <button class="secondary" data-act="train" data-id="${h.id}">训练</button>
+          <button class="secondary" data-act="rest" data-id="${h.id}">休息</button>
+          <button class="secondary" data-act="skill" data-id="${h.id}">加点</button>
+        </div>
+      </div>`;
+  }
+
+  function renderHub(){
+    const d = derived(); const party = partyPreview();
+    document.getElementById('mainPanel').innerHTML = `
+      <h2>公会大厅</h2>
+      <div class="sub">这里是总控台：招募、出征、领取补给、查看头目情报。真正的经营压力主要来自据点资源和每日结算。</div>
+      <div class="row" style="margin-bottom:12px">
+        <button id="btnRecruit" class="good">招募冒险者</button>
+        <button id="btnExpedition" class="warn">开始远征</button>
+        <button id="btnClaim" class="secondary">领取补给</button>
+        <button id="btnStory" class="secondary">头目情报</button>
+      </div>
+      <div class="mini" style="margin-bottom:10px">可出征成员：${party.length}/${d.expeditionSlots}｜队伍战力：${fmt(battleValue(party))}</div>
+      <div class="list">${state.heroes.map(heroCard).join('')}</div>
+      <div class="footer-note">公会等级、仓库和兵营会共同决定你能养多少人、能打多远。</div>
+    `;
+  }
+
+  function renderHeroes(){
+    const inv = state.inventory.length ? state.inventory.map((item, idx)=>`
+      <div class="item">
+        <div class="item-head"><div><div class="name">${item.name}</div><div class="tag">${item.slot==='weapon'?'武器':item.slot==='armor'?'护甲':'饰品'}</div></div><div class="mini">价值 ${item.price} 金币</div></div>
+        <div class="mini" style="margin-top:6px">Atk +${item.atk||0} · Def +${item.def||0} · HP +${item.hp||0}</div>
+        <div class="item-actions"><button class="secondary" data-sell-index="${idx}">出售</button></div>
+      </div>`).join('') : '<div class="mini">仓库里暂时没有物品。</div>';
+
+    const heroBlocks = state.heroes.map(h=>{
+      const b = equipBonus(h);
+      const equipSlots = ['weapon','armor','accessory'].map(slot=>{
+        const eq = h.equip[slot];
+        return `<div class="skill"><div class="title">${slot==='weapon'?'武器':slot==='armor'?'护甲':'饰品'}</div><div class="desc">${eq ? eq.name : '未装备'}</div><div class="meta">${eq ? `Atk +${eq.atk||0} / Def +${eq.def||0} / HP +${eq.hp||0}` : '可从仓库或新掉落中装备'}</div>${eq ? `<div class="item-actions"><button class="secondary" data-unequip="${h.id}" data-slot="${slot}">卸下</button></div>` : ''}</div>`;
+      }).join('');
+      const equipButtons = state.inventory.map((item, idx)=>`<button class="secondary" data-equip="${idx}" data-hero="${h.id}">穿戴 ${item.name}</button>`).join('');
+      return `<div class="item"><div class="item-head"><div><div class="name">${h.name}</div><div class="tag">${h.role} · Lv.${h.lvl} · ${getSkillName(h)}</div></div><div class="mini">战力 ${heroPower(h)} · 技能点 ${h.sp}</div></div><div class="bars"><div class="mini">HP ${h.hp}/${h.maxHp}${b.hp?` +${b.hp}`:''}</div><div class="bar hp"><span style="width:${pct(h.hp,h.maxHp)}%"></span></div><div class="mini">体力 ${h.sta}/100</div><div class="bar sta"><span style="width:${pct(h.sta,100)}%"></span></div><div class="mini">法力 ${h.mana}/${h.manaMax}</div><div class="bar mana"><span style="width:${pct(h.mana,h.manaMax)}%"></span></div><div class="mini">经验 ${h.xp}/${h.nextXp}</div><div class="bar xp"><span style="width:${pct(h.xp,h.nextXp)}%"></span></div></div><div class="row" style="margin-top:10px"><button class="secondary" data-skillkind="atk" data-id="${h.id}" ${h.sp<=0?'disabled':''}>攻击 +1</button><button class="secondary" data-skillkind="def" data-id="${h.id}" ${h.sp<=0?'disabled':''}>防御 +1</button><button class="secondary" data-skillkind="hp" data-id="${h.id}" ${h.sp<=0?'disabled':''}>生命 +6</button><button class="secondary" data-skillkind="mana" data-id="${h.id}" ${h.sp<=0?'disabled':''}>法力 +6</button></div><div class="two-col" style="margin-top:10px">${equipSlots}</div><div class="item-actions">${equipButtons}</div></div>`;
+    }).join('');
+
+    document.getElementById('mainPanel').innerHTML = `<h2>冒险者与仓库</h2><div class="sub">这里负责培养角色、整理仓库和分配装备。仓库越大，越能把远征收益转化成稳定发展。</div><div class="list">${heroBlocks}</div><h2 style="margin-top:14px">仓库</h2><div class="inv-grid">${inv}</div>`;
+  }
+
+  function renderTasks(){
+    document.getElementById('mainPanel').innerHTML = `<h2>委托任务</h2><div class="sub">完成委托能稳定获得金币、材料和名望，适合与据点经营一起滚动。</div><div class="row" style="margin-bottom:12px"><button id="btnRefreshQuest" class="secondary">刷新任务</button><button id="btnClaimAll" class="good">领取已完成任务</button></div><div class="mini" style="margin-bottom:10px">进度：远征 ${state.questProgress.raid}｜训练 ${state.questProgress.train}｜装备 ${state.questProgress.equip}｜推进 ${state.questProgress.mapup}｜建筑 ${state.questProgress.build}</div><div class="quest-grid">${state.quests.map(q=>`<div class="item"><div class="item-head"><div><div class="name">${q.title}</div><div class="tag">${q.target}</div></div><div class="mini">${q.done ? '可领取' : (q.claim ? '已领取' : '进行中')}</div></div><div class="mini" style="margin-top:6px">${q.desc}</div><div class="mini">奖励：金币 ${q.reward.gold[0]}-${q.reward.gold[1]}，材料 ${q.reward.mats[0]}-${q.reward.mats[1]}，名望 ${q.reward.fame[0]}-${q.reward.fame[1]}</div><div class="item-actions"><button class="${q.done && !q.claim ? 'good' : 'secondary'}" data-claim-quest="${q.id}" ${(!q.done || q.claim) ? 'disabled' : ''}>领取</button></div></div>`).join('')}</div>`;
+    document.getElementById('btnRefreshQuest').onclick = ()=>{ state.quests = newDailyQuests(); state.questProgress = {raid:0, train:0, equip:0, mapup:0, build:0}; pushLog('委托任务已刷新。', 'warn'); render(); };
+    document.getElementById('btnClaimAll').onclick = ()=>{ state.quests.filter(q=>q.done && !q.claim).forEach(q=>completeQuest(q)); render(); };
+    document.querySelectorAll('[data-claim-quest]').forEach(b=>b.onclick = ()=>claimQuest(b.dataset.claimQuest));
+  }
+
+  function renderBase(){
+    const buildings = Object.keys(BUILDINGS).map(key=>{
+      const b = state.buildings[key];
+      const cost = buildingUpgradeCost(key);
+      const out = currentBuildingStats(key);
+      const workers = state.heroes.filter(h=>h.station===key);
+      const workerNames = workers.length ? workers.map(h=>h.name).join('、') : '暂无驻守';
+      const outputLine = Object.entries(out).map(([k,v])=>`${k}:${v}`).join(' ｜ ');
+      return `
+        <div class="item">
+          <div class="item-head">
+            <div><div class="name">${BUILDINGS[key].icon} ${BUILDINGS[key].name} Lv.${b.lv}</div><div class="tag">驻守 ${workers.length} 人</div></div>
+            <div class="mini">升级：${cost.g} 金币 / ${cost.m} 材料</div>
+          </div>
+          <div class="mini" style="margin-top:6px">${BUILDINGS[key].desc}</div>
+          <div class="mini">产出：${outputLine || '无'}</div>
+          <div class="mini">驻守：${workerNames}</div>
+          <div class="prog"><span style="width:${Math.min(100, 10 + b.lv*18 + workers.length*12)}%"></span></div>
+          <div class="item-actions">
+            <button class="good" data-build-upgrade="${key}">升级建筑</button>
+            <button class="secondary" data-build-assign="${key}">切换驻守</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    const queue = state.buildQueue.length ? state.buildQueue.map((x)=>`<div class="item"><div class="item-head"><div><div class="name">${BUILDINGS[x.key].name}</div><div class="tag">施工中</div></div><div class="mini">剩余 ${x.days} 天</div></div><div class="mini" style="margin-top:6px">${x.note}</div></div>`).join('') : '<div class="mini">当前没有施工队列。</div>';
+
+    document.getElementById('mainPanel').innerHTML = `
+      <h2>据点经营</h2>
+      <div class="sub">这是经营核心：建筑生产资源，派驻成员提升效率，围墙和旅馆影响生存，仓库决定你能囤多少资源。</div>
+      <div class="row" style="margin-bottom:12px">
+        <button id="btnBaseClaim" class="secondary">领取日常产出</button>
+        <button id="btnStartQueue" class="warn">加入施工队列</button>
+        <button id="btnAssignAll" class="secondary">自动分配驻守</button>
+      </div>
+      <div class="mini" style="margin-bottom:10px">仓库容量：${derived().storage}｜当前防御：${derived().defense}｜当前士气：${derived().morale}</div>
+      <div class="settle-grid">${buildings}</div>
+      <h2 style="margin-top:14px">施工队列</h2>
+      <div class="list">${queue}</div>
+      <div class="footer-note">据点经营的目标不是单纯升级，而是让资源产出、恢复、运输和防御形成闭环。</div>
+    `;
+    document.getElementById('btnBaseClaim').onclick = ()=>{ applyBaseProduction(true); };
+    document.getElementById('btnStartQueue').onclick = ()=>{ state.buildQueue.push({key:'wall', days:2, note:'修筑新的防护层。'}); pushLog('围墙工程已加入施工队列。', 'warn'); render(); };
+    document.getElementById('btnAssignAll').onclick = autoAssignWorkers;
+    document.querySelectorAll('[data-build-upgrade]').forEach(b=>b.onclick = ()=>buildUpgrade(b.dataset.buildUpgrade));
+    document.querySelectorAll('[data-build-assign]').forEach(b=>b.onclick = ()=>cycleStation(b.dataset.buildAssign));
+  }
+
+  function cycleStation(key){
+    const current = state.heroes.find(h=>h.station===key);
+    if(current){ current.station = null; pushLog(`${current.name} 从 ${BUILDINGS[key].name} 撤回。`, 'warn'); }
+    else { const h = state.heroes.find(x=>!x.station); if(h){ h.station = key; pushLog(`${h.name} 被派驻到 ${BUILDINGS[key].name}。`, 'good'); } else pushLog('没有空闲成员可派驻。', 'warn'); }
+    render();
+  }
+
+  function autoAssignWorkers(){
+    state.heroes.forEach(h=>h.station = null);
+    const order = ['farm','lumber','quarry','kitchen','inn','warehouse','wall','workshop','shrine','market'];
+    let idx = 0;
+    state.heroes.forEach(h=>{ h.station = order[idx % order.length]; idx++; });
+    pushLog('已自动分配驻守成员。', 'good'); render();
+  }
+
+  function applyBaseProduction(manual=false){
+    const d = derived();
+    const countByKey = Object.fromEntries(Object.keys(BUILDINGS).map(k=>[k,0]));
+    state.heroes.forEach(h=>{ if(h.station) countByKey[h.station] = (countByKey[h.station] || 0) + 1; });
+    let food = 0, wood = 0, stone = 0, mats = 0, gold = 0;
+    for(const key of Object.keys(BUILDINGS)){
+      const b = state.buildings[key];
+      const workers = countByKey[key] || 0;
+      const lv = b.lv;
+      if(key==='farm') food += 2 + (lv-1)*2 + workers * 2;
+      if(key==='lumber') wood += 2 + (lv-1)*2 + workers * 2;
+      if(key==='quarry') stone += 2 + (lv-1)*2 + workers * 2;
+      if(key==='market') gold += 4 + (lv-1)*3 + workers * 4;
+      if(key==='workshop') mats += 1 + Math.floor((lv-1)*1.5) + workers;
+      if(key==='shrine') state.morale = clamp(state.morale + 1 + Math.floor(workers/2), 0, 100);
+      if(key==='inn') state.morale = clamp(state.morale + 1 + Math.floor(workers/2), 0, 100);
+      if(key==='wall') state.defense = 10 + (lv-1)*8;
+    }
+    state.food += food; state.wood += wood; state.stone += stone; state.mats += mats; state.gold += gold;
+    state.prosperity += Math.max(1, Math.floor((food+wood+stone+gold)/20));
+    if(manual) pushLog(`领取据点产出：粮食 +${food}，木材 +${wood}，石料 +${stone}，材料 +${mats}，金币 +${gold}。`, 'good');
+    render();
+  }
+
+  function renderMap(){
+    document.getElementById('mainPanel').innerHTML = `<h2>世界地图</h2><div class="sub">地图越高收益越好，但对队伍和据点防御的要求也更高。</div><div class="list">${MAPS.map((x,i)=>`<div class="item"><div class="item-head"><div><div class="name">${x.name}</div><div class="tag ${i+1===state.mapLv?'':'secondary'}">${i+1===state.mapLv ? '当前地图' : (i+1<state.mapLv ? '已解锁' : '未解锁')}</div></div><div class="mini">头目：${x.boss}</div></div><div class="mini" style="margin-top:6px">收益：金币 ${x.gold[0]}-${x.gold[1]}｜材料 ${x.mats[0]}-${x.mats[1]}｜名望 ${x.fame[0]}-${x.fame[1]}</div><div class="mini">掉落：${x.drop}</div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="warn" id="btnMapRaid">在当前地图远征</button><button class="secondary" id="btnMapStory">刷新情报</button></div>`;
+    document.getElementById('btnMapRaid').onclick = expedition;
+    document.getElementById('btnMapStory').onclick = ()=>{ const m = currentMap(); state.event = {title:'头目情报', text:`当前地图：${m.name}。头目是 ${m.boss}。`, type:'warn'}; render(); };
+  }
+
+  function renderLog(){
+    document.getElementById('mainPanel').innerHTML = `<h2>事件记录</h2><div class="sub">这里会记录远征、建筑、任务、刷新和随机事件。</div><div class="log">${state.log.length ? state.log.map(e=>`<div class="entry ${e.type||''}">${new Date(e.t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} · ${e.text}</div>`).join('') : '<div class="mini">暂无记录。</div>'}</div>`;
+  }
+
+  function render(){
+    renderStats(); renderQuick();
+    if(state.activeTab==='hub') renderHub();
+    else if(state.activeTab==='heroes') renderHeroes();
+    else if(state.activeTab==='tasks') renderTasks();
+    else if(state.activeTab==='base') renderBase();
+    else if(state.activeTab==='map') renderMap();
+    else renderLog();
+    bind(); saveSilent();
+  }
+
+  function bind(){
+    document.getElementById('tabHub').onclick = ()=>{ state.activeTab='hub'; render(); };
+    document.getElementById('tabHeroes').onclick = ()=>{ state.activeTab='heroes'; render(); };
+    document.getElementById('tabTasks').onclick = ()=>{ state.activeTab='tasks'; render(); };
+    document.getElementById('tabBase').onclick = ()=>{ state.activeTab='base'; render(); };
+    document.getElementById('tabMap').onclick = ()=>{ state.activeTab='map'; render(); };
+    document.getElementById('tabLog').onclick = ()=>{ state.activeTab='log'; render(); };
+    document.getElementById('btnRaid').onclick = expedition;
+    document.getElementById('btnSave').onclick = save;
+    document.getElementById('btnReset').onclick = reset;
+
+    const recruitBtn = document.getElementById('btnRecruit'); if(recruitBtn) recruitBtn.onclick = recruit;
+    const expBtn = document.getElementById('btnExpedition'); if(expBtn) expBtn.onclick = expedition;
+    const claimBtn = document.getElementById('btnClaim'); if(claimBtn) claimBtn.onclick = ()=>{ state.food += 2; state.gold += 8; pushLog('领取补给：2 粮食、8 金币。', 'good'); render(); };
+    const storyBtn = document.getElementById('btnStory'); if(storyBtn) storyBtn.onclick = ()=>{ const m = currentMap(); state.event = {title:'头目情报', text:`当前地图：${m.name}。头目是 ${m.boss}。`, type:'warn'}; render(); };
+
+    document.querySelectorAll('[data-act="train"]').forEach(b=>b.onclick = ()=>trainHero(b.dataset.id));
+    document.querySelectorAll('[data-act="rest"]').forEach(b=>b.onclick = ()=>restHero(b.dataset.id));
+    document.querySelectorAll('[data-act="skill"]').forEach(b=>b.onclick = ()=>spendSP(b.dataset.id, 'atk'));
+    document.querySelectorAll('[data-unequip]').forEach(b=>b.onclick = ()=>unequipHero(b.dataset.unequip, b.dataset.slot));
+    document.querySelectorAll('[data-equip]').forEach(b=>b.onclick = ()=>{
+      const h = state.heroes.find(x=>x.id===b.dataset.hero); const item = state.inventory[Number(b.dataset.equip)];
+      if(h && item) { state.inventory.splice(Number(b.dataset.equip),1); equipHero(h.id, item); }
+    });
+    document.querySelectorAll('[data-sell-index]').forEach(b=>b.onclick = ()=>{
+      const idx = Number(b.dataset.sellIndex); const item = state.inventory[idx]; if(!item) return;
+      const price = Math.max(5, Math.floor(item.price * 0.7)); state.gold += price; state.inventory.splice(idx,1); pushLog(`出售 ${item.name}，获得 ${price} 金币。`, 'good'); render();
+    });
+    document.querySelectorAll('[data-claim-quest]').forEach(b=>b.onclick = ()=>claimQuest(b.dataset.claimQuest));
+    document.querySelectorAll('[data-build-upgrade]').forEach(b=>b.onclick = ()=>buildUpgrade(b.dataset.buildUpgrade));
+    document.querySelectorAll('[data-build-assign]').forEach(b=>b.onclick = ()=>cycleStation(b.dataset.buildAssign));
+  }
+
+  function runDailyLoop(){
+    const now = Date.now(); const diff = now - state.lastTick;
+    if(diff > 14000){
+      const days = Math.min(4, Math.floor(diff / 14000));
+      for(let i=0;i<days;i++) dailySettlement();
+      state.lastTick = now; pushLog(`时间流逝：经过 ${days} 天。`, 'warn'); render();
+    }
+  }
+
+  if(!load()) pushLog('欢迎来到冒险者公会！先经营据点，再出门远征。', 'warn');
+  else pushLog('存档已载入。', 'good');
+  state.quests = state.quests && state.quests.length ? state.quests : newDailyQuests();
+  state.activeTab = state.activeTab || 'hub';
+  state.event = {title:'初始情报', text:`当前地图：${currentMap().name}。据点经营与远征会互相影响。`, type:'warn'};
+  render();
+
+  setInterval(runDailyLoop, 2500);
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='s') save();
+    if(e.key==='r') reset();
+    if(e.key==='1'){ state.activeTab='hub'; render(); }
+    if(e.key==='2'){ state.activeTab='heroes'; render(); }
+    if(e.key==='3'){ state.activeTab='tasks'; render(); }
+    if(e.key==='4'){ state.activeTab='base'; render(); }
+    if(e.key==='5'){ state.activeTab='map'; render(); }
+    if(e.key==='6'){ state.activeTab='log'; render(); }
+  });
+})();
+</script>
+</body>
+</html>
